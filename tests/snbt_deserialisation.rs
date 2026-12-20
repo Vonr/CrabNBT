@@ -2,6 +2,7 @@ use std::str::FromStr as _;
 
 use bytes::Bytes;
 use crab_nbt::{nbt, NbtCompound, NbtTag};
+use std::assert_matches;
 
 macro_rules! assert_parse {
     ($input:expr, $expected:expr) => {
