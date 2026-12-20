@@ -126,6 +126,10 @@ fn nbt_numbers() {
     assert_parse!("0b0b", NbtTag::Byte(0));
 
     assert_parse!("0x1f", NbtTag::Int(0x1f));
+    assert_parse!("0x80UB", NbtTag::Byte(-128));
+    assert_parse!("0X23l", NbtTag::Long(35));
+    assert_parse!("0XFBA", NbtTag::Int(4026));
+    assert_parse!("0B11S", NbtTag::Short(3));
 
     const TRUE: NbtTag = NbtTag::Byte(1);
     const FALSE: NbtTag = NbtTag::Byte(0);
@@ -135,6 +139,10 @@ fn nbt_numbers() {
     assert_parse!("bool(-0.9999999D)", FALSE);
     assert_parse!("bool(TRuE)", TRUE);
     assert_parse!("bool(faLSe)", FALSE);
+
+    assert_parse!("1________2___345__6", NbtTag::Int(123456));
+    assert_parse!("_1E1", NbtTag::String("_1E1".to_string()));
+    assert_parse!("_.1E1", NbtTag::String("_.1E1".to_string()));
 }
 
 #[test]
@@ -159,18 +167,16 @@ fn nbt_arrays() {
 
 #[test]
 fn nbt_fails() {
-    assert!(r#"{"": {}}"#.parse::<NbtTag>().is_err());
+    assert_matches!(r#"{"": {}}"#.parse::<NbtTag>(), Err(_));
 
-    assert!("1a".parse::<NbtTag>().is_err());
-    assert!("0x".parse::<NbtTag>().is_err());
-    assert!("_1E1".parse::<NbtTag>().is_err());
-    assert!("._1E1".parse::<NbtTag>().is_err());
-    assert!("_.1E1".parse::<NbtTag>().is_err());
-    assert!("1_E1".parse::<NbtTag>().is_err());
-    assert!("1E_1".parse::<NbtTag>().is_err());
-    assert!("1E1_".parse::<NbtTag>().is_err());
-    assert!("1E.1".parse::<NbtTag>().is_err());
-    assert!("1E1.".parse::<NbtTag>().is_err());
+    assert_matches!("1a".parse::<NbtTag>(), Err(_));
+    assert_matches!("0x".parse::<NbtTag>(), Err(_));
+    assert_matches!("._1E1".parse::<NbtTag>(), Err(_));
+    assert_matches!("1_E1".parse::<NbtTag>(), Err(_));
+    assert_matches!("1E_1".parse::<NbtTag>(), Err(_));
+    assert_matches!("1E1_".parse::<NbtTag>(), Err(_));
+    assert_matches!("1E.1".parse::<NbtTag>(), Err(_));
+    assert_matches!("1E1.".parse::<NbtTag>(), Err(_));
 }
 
 #[test]

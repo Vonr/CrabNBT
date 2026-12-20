@@ -12,8 +12,7 @@ use crate::nbt::error::SnbtDeserialisationError;
 use crate::nbt::snbt::de::numbers::{may_start_number, read_number_or_numboid_const, NumberType};
 use crate::nbt::snbt::de::utils::{
     consume_whitespace, expect_char, expect_str, expect_str_ignore_case,
-    impl_FromStr_through_FromVisitor, read_quoted_string, read_slice_while, read_string,
-    FromVisitor, StrVisitor,
+    impl_FromStr_through_FromVisitor, read_quoted_string, read_string, FromVisitor, StrVisitor,
 };
 
 /// Enum representing the different types of NBT tags.
@@ -455,12 +454,10 @@ impl FromVisitor for NbtTag {
                             NbtTag::ByteArray(arr.into_iter().map(|b| b as u8).collect())
                         }),
                         'L' => read_snbt_array::<i64>(visitor).map(NbtTag::LongArray),
-                        _ => {
-                            return Err(SnbtDeserialisationError::from_visitor(
-                                visitor,
-                                "an array type identifier",
-                            ))
-                        }
+                        _ => Err(SnbtDeserialisationError::from_visitor(
+                            visitor,
+                            "an array type identifier",
+                        )),
                     }
                 } else {
                     // NOTE: This branch also triggers if visitor is fully consumed
@@ -481,7 +478,6 @@ impl FromVisitor for NbtTag {
                     } else {
                         return Err(SnbtDeserialisationError::from_visitor(visitor, "EOF"));
                     };
-                    // todo!("Read number or read true/false");
                     consume_whitespace(visitor);
                     expect_char(visitor, ')', ")")?;
                     Ok(tag)
@@ -569,7 +565,7 @@ fn uuid_from_str(name: &str) -> Result<[i32; 4], SnbtDeserialisationError> {
     Ok([a, b, c, d].map(i32::from_be_bytes))
 }
 
-const LIST_SEPARATOR_MSG: &'static str = ", or ]";
+const LIST_SEPARATOR_MSG: &str = ", or ]";
 /// Reads an SNBT List with correction for heterogeneous lists.
 /// Assumes the opening `[` character has already been consumed.
 fn read_list(visitor: &mut StrVisitor) -> Result<Vec<NbtTag>, SnbtDeserialisationError> {
