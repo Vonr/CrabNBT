@@ -31,7 +31,7 @@ polonius-the-crab = "0.6"
 [dev-dependencies]
 criterion = { version = "0.8", features = ["html_reports"] }
 flate2 = "1"
-gungraun = "0.19"
+gungraun = "0.20"
 
 [package.metadata."docs.rs"]
 all-features = true
@@ -52,6 +52,15 @@ name = "write"
 harness = false
 
 [[bench]]
+name = "snbt"
+harness = false
+
+[[bench]]
 name = "gungraun"
+bench = false
+harness = false
+
+[[bench]]
+name = "gungraun_snbt"
 bench = false
 harness = false
